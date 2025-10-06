@@ -1,0 +1,394 @@
+<HTML>
+<HEAD>
+    <TITLE> New Document </TITLE>
+    <META NAME="Generator" CONTENT="EditPlus">
+    <META NAME="Author" CONTENT="">
+    <META NAME="Keywords" CONTENT="">
+    <META NAME="Description" CONTENT="">
+    <style>
+        canvas {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #2e2e2e;
+        }
+        .mooncake-tab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(255, 215, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 50%;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+            box-shadow: 0 8px 32px rgba(255, 215, 0, 0.2);
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mooncake-tab:hover {
+            background: rgba(255, 215, 0, 0.2);
+            transform: translateY(-2px) scale(1.1);
+            box-shadow: 0 12px 40px rgba(255, 215, 0, 0.4);
+        }
+        .mooncake-icon {
+            font-size: 40px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+        }
+        .click-hint {
+            position: fixed;
+            bottom: 120px;
+            right: 50px;
+            color: #ffd700;
+            font-family: 'Arial', sans-serif;
+            font-size: 14px;
+            text-align: center;
+            z-index: 100;
+            animation: bounce 2s infinite;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        .click-hint::after {
+            content: "↓";
+            position: absolute;
+            bottom: -20px;
+            right: 45%;
+            font-size: 20px;
+            color: #ffd700;
+            animation: point 1.5s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-5px);
+            }
+            60% {
+                transform: translateY(-3px);
+            }
+        }
+        @keyframes point {
+            0%, 100% {
+                opacity: 0.5;
+                transform: translateY(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(5px);
+            }
+        }
+        .letter-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            border: 3px solid rgba(255, 215, 0, 0.4);
+            border-radius: 25px;
+            padding: 50px;
+            max-width: 600px;
+            width: 85%;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            z-index: 1000;
+            box-shadow: 0 25px 80px rgba(255, 215, 0, 0.3);
+        }
+        .letter-modal.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .letter-content {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            color: #fff;
+            text-align: center;
+            line-height: 2;
+        }
+        .letter-title {
+            font-size: 32px;
+            margin-bottom: 25px;
+            color: #ffd700;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .letter-message {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #fff;
+            font-style: italic;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+        }
+        .letter-signature {
+            font-size: 20px;
+            color: #ffd700;
+            margin-top: 35px;
+            font-family: 'Brush Script MT', cursive;
+            font-size: 24px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            background: none;
+            border: none;
+            color: #ffd700;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .close-btn:hover {
+            color: #fff;
+            background: rgba(255, 215, 0, 0.2);
+            transform: scale(1.1);
+        }
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .mooncake-pattern {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+    </style>
+</HEAD>
+
+<BODY style="background-color: #000; margin: 0; padding: 0;">
+
+<canvas id="heart"></canvas>
+
+<!-- Bánh trung thu thay cho lá thư -->
+<div class="mooncake-tab" id="mooncakeTab">
+    <div class="mooncake-pattern"></div>
+    <div class="mooncake-icon">🥮</div>
+</div>
+
+<!-- Hướng dẫn nhấn -->
+<div class="click-hint">Nhấn vào đây</div>
+
+<!-- Modal nội dung thư -->
+<div class="letter-modal" id="letterModal">
+    <button class="close-btn" id="closeBtn">×</button>
+    <div class="letter-content">
+        <div class="letter-title">Trung Thu An Lành</div>
+        <div class="letter-message">Chúc bạn một mùa Trung thu thật vui vẻ, ấm áp và hạnh phúc bên gia đình và người thân! 🎑</div>
+        <div class="letter-message">Trung thu vui vẻ :)))</div>
+        <div class="letter-signature">_mt</div>
+    </div>
+</div>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay"></div>
+
+<script>
+    // Xử lý sự kiện cho bánh trung thu
+    const mooncakeTab = document.getElementById('mooncakeTab');
+    const letterModal = document.getElementById('letterModal');
+    const closeBtn = document.getElementById('closeBtn');
+    const overlay = document.getElementById('overlay');
+
+    mooncakeTab.addEventListener('click', function() {
+        letterModal.classList.add('active');
+        overlay.classList.add('active');
+    });
+
+    closeBtn.addEventListener('click', function() {
+        letterModal.classList.remove('active');
+        overlay.classList.remove('active');
+    });
+
+    overlay.addEventListener('click', function() {
+        letterModal.classList.remove('active');
+        overlay.classList.remove('active');
+    });
+
+    // Code hiệu ứng trái tim (giữ nguyên)
+    window.requestAnimationFrame =
+            window.__requestAnimationFrame ||
+            window.requestAnimationFrame ||
+            window.webkitRequestAnimationFrame ||
+            window.webkitRequestAnimationFrame ||
+            window.mozRequestAnimationFrame ||
+            window.oRequestAnimationFrame ||
+            window.msRequestAnimationFrame ||
+            (function () {
+                return function (callback, element) {
+                    var lastTime = element.__lastTime;
+                    if (lastTime === undefined) {
+                        lastTime = 0;
+                    }
+                    var currTime = Date.now();
+                    var timeToCall = Math.max(1, 33 - (currTime - lastTime));
+                    window.setTimeout(callback, timeToCall);
+                    element.__lastTime = currTime + timeToCall;
+                };
+            })();
+    window.isDevice = (/android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(((navigator.userAgent || navigator.vendor || window.opera)).toLowerCase()));
+    var loaded = false;
+    var init = function () {
+        if (loaded) return;
+        loaded = true;
+        var mobile = window.isDevice;
+        var koef = mobile ? 0.5 : 1;
+        var canvas = document.getElementById('heart');
+        var ctx = canvas.getContext('2d');
+        var width = canvas.width = koef * innerWidth;
+        var height = canvas.height = koef * innerHeight;
+        var rand = Math.random;
+        ctx.fillStyle = "rgba(0,0,0,1)";
+        ctx.fillRect(0, 0, width, height);
+
+
+        var heartPosition = function (rad) {
+            return [Math.pow(Math.sin(rad), 3), -(15 * Math.cos(rad) - 5 * Math.cos(2 * rad) - 2 * Math.cos(3 * rad) - Math.cos(4 * rad))];
+        };
+        var scaleAndTranslate = function (pos, sx, sy, dx, dy) {
+            return [dx + pos[0] * sx, dy + pos[1] * sy];
+        };
+
+        window.addEventListener('resize', function () {
+            width = canvas.width = koef * innerWidth;
+            height = canvas.height = koef * innerHeight;
+            ctx.fillStyle = "rgba(0,0,0,1)";
+            ctx.fillRect(0, 0, width, height);
+        });
+
+        var traceCount = mobile ? 20 : 50;
+        var pointsOrigin = [];
+        var i;
+        var dr = mobile ? 0.3 : 0.1;
+        for (i = 0; i < Math.PI * 2; i += dr) pointsOrigin.push(scaleAndTranslate(heartPosition(i), 210, 13, 0, 0));
+        for (i = 0; i < Math.PI * 2; i += dr) pointsOrigin.push(scaleAndTranslate(heartPosition(i), 150, 9, 0, 0));
+        for (i = 0; i < Math.PI * 2; i += dr) pointsOrigin.push(scaleAndTranslate(heartPosition(i), 90, 5, 0, 0));
+        var heartPointsCount = pointsOrigin.length;
+
+        var targetPoints = [];
+        var pulse = function (kx, ky) {
+            for (i = 0; i < pointsOrigin.length; i++) {
+                targetPoints[i] = [];
+                targetPoints[i][0] = kx * pointsOrigin[i][0] + width / 2;
+                targetPoints[i][1] = ky * pointsOrigin[i][1] + height / 2;
+            }
+        };
+
+        var e = [];
+        for (i = 0; i < heartPointsCount; i++) {
+            var x = rand() * width;
+            var y = rand() * height;
+            e[i] = {
+                vx: 0,
+                vy: 0,
+                R: 2,
+                speed: rand() + 5,
+                q: ~~(rand() * heartPointsCount),
+                D: 2 * (i % 2) - 1,
+                force: 0.2 * rand() + 0.7,
+                f: "hsla(0," + ~~(40 * rand() + 60) + "%," + ~~(60 * rand() + 20) + "%,.3)",
+                trace: []
+            };
+            for (var k = 0; k < traceCount; k++) e[i].trace[k] = {x: x, y: y};
+        }
+
+        var config = {
+            traceK: 0.4,
+            timeDelta: 0.01
+        };
+
+        var time = 0;
+        var loop = function () {
+            var n = -Math.cos(time);
+            pulse((1 + n) * .5, (1 + n) * .5);
+            time += ((Math.sin(time)) < 0 ? 9 : (n > 0.8) ? .2 : 1) * config.timeDelta;
+            ctx.fillStyle = "rgba(0,0,0,.1)";
+            ctx.fillRect(0, 0, width, height);
+            for (i = e.length; i--;) {
+                var u = e[i];
+                var q = targetPoints[u.q];
+                var dx = u.trace[0].x - q[0];
+                var dy = u.trace[0].y - q[1];
+                var length = Math.sqrt(dx * dx + dy * dy);
+                if (10 > length) {
+                    if (0.95 < rand()) {
+                        u.q = ~~(rand() * heartPointsCount);
+                    }
+                    else {
+                        if (0.99 < rand()) {
+                            u.D *= -1;
+                        }
+                        u.q += u.D;
+                        u.q %= heartPointsCount;
+                        if (0 > u.q) {
+                            u.q += heartPointsCount;
+                        }
+                    }
+                }
+                u.vx += -dx / length * u.speed;
+                u.vy += -dy / length * u.speed;
+                u.trace[0].x += u.vx;
+                u.trace[0].y += u.vy;
+                u.vx *= u.force;
+                u.vy *= u.force;
+                for (k = 0; k < u.trace.length - 1;) {
+                    var T = u.trace[k];
+                    var N = u.trace[++k];
+                    N.x -= config.traceK * (N.x - T.x);
+                    N.y -= config.traceK * (N.y - T.y);
+                }
+                ctx.fillStyle = u.f;
+                for (k = 0; k < u.trace.length; k++) {
+                    ctx.fillRect(u.trace[k].x, u.trace[k].y, 1, 1);
+                }
+            }
+
+            window.requestAnimationFrame(loop, canvas);
+        };
+
+        loop();
+    };
+
+    var s = document.readyState;
+    if (s === 'complete' || s === 'loaded' || s === 'interactive') init();
+    else document.addEventListener('DOMContentLoaded', init, false);
+</script>
+</BODY>
+</HTML>
